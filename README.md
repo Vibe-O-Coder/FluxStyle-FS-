@@ -60,7 +60,7 @@ make -C ../AssisScript -B bin/assis
 python3 tests/test-fluxstyle.py
 ```
 
-A versão do HTDL usada pela CI está fixada em `.github/workflows/ci.yml`.
+A CI usa o HTDL da `main`.
 
 ## Licença
 

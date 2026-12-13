@@ -19,11 +19,11 @@ jobs:
           repository: Vibe-O-Coder/AssisScript
           ref: master
           path: .assisscript
-      - name: HTDL (versão fixada)
+      - name: HTDL (main)
         uses: actions/checkout@v4
         with:
           repository: Vibe-O-Coder/Hypertext-Div-Language-HTDL-
-          ref: d49aa0e65b57f00f40e19e0de44735b12890f7a8
+          ref: main
           path: .htdl
       - run: make -C .assisscript -B bin/assis
       - name: Testes FluxStyle

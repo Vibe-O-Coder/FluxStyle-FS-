@@ -1,0 +1,30 @@
+name: FluxStyle
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      # actions/checkout não aceita repositórios com objetos SHA-256, então o checkout é manual.
+      - name: Checkout (repositório SHA-256)
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin https://github.com/${{ github.repository }}
+          git fetch -q --depth 1 origin "${{ github.event.pull_request.head.ref || github.ref_name }}"
+          git checkout -q FETCH_HEAD
+      - name: Compilador AssisScript (master)
+        uses: actions/checkout@v4
+        with:
+          repository: Vibe-O-Coder/AssisScript
+          ref: master
+          path: .assisscript
+      - name: HTDL (main)
+        uses: actions/checkout@v4
+        with:
+          repository: Vibe-O-Coder/Hypertext-Div-Language-HTDL-
+          ref: main
+          path: .htdl
+      - run: make -C .assisscript -B bin/assis
+      - name: Testes FluxStyle
+        run: python3 tests/test-fluxstyle.py

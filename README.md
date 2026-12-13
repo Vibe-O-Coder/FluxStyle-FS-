@@ -1,1 +1,67 @@
-# FluxStyle-FS-
+# FluxStyle (FS)
+
+FluxStyle é a linguagem de apresentação do ecossistema AssisScript: faz o papel
+do CSS para documentos [HTDL](https://github.com/Vibe-O-Coder/Hypertext-Div-Language-HTDL-),
+só roda no **AssisBrowser** e não carrega as partes de compatibilidade do CSS.
+Em vez de cascata por especificidade, cada propriedade de um nó tem um único
+produtor, e o estilo é dinâmico por padrão: entradas (estado da página,
+espaço disponível, estado do nó) passam por expressões puras e viram layout,
+pintura e destinos de movimento, todos confirmados juntos.
+
+```fxs
+flow CardVisuals {
+    input expanded: bool = state("card.expanded", false);
+    input available: length = parent.availableWidth;
+
+    let cardWidth = min(available, choose(expanded, 640px, 320px));
+
+    cardWidth -> layout.width;
+    choose(expanded, #7454d8, #252936) -> paint.background;
+    choose(expanded, -8px, 0px) -> target.offsetY;
+}
+
+bind .card to CardVisuals;
+```
+
+O movimento até `target.*` é calculado pelo [SansSCript](https://github.com/Vibe-O-Coder/SansSCript-SSC-).
+
+## Estado
+
+- **Implementação:** [`std/fluxstyle.assis`](std/fluxstyle.assis), em AssisScript.
+  Analisa `flow`/`input`/`let`/`bind`, verifica tipos, unidades, dependências e
+  produtor único, e avalia um nó de forma transacional. Depende do HTDL.
+- **Documentação da biblioteca:** [docs/BIBLIOTECA-fluxstyle.md](docs/BIBLIOTECA-fluxstyle.md).
+- **Especificação (rascunho):** [referência do FS](docs/especificacao/10-fluxstyle-referencia.md),
+  [FS e fluxo](docs/especificacao/09-fluxstyle-e-fluxo.md),
+  [gramáticas FS e SSC](docs/especificacao/16-gramaticas-fs-e-ssc.md) e
+  [contrato FS, SSC e AssisScript](docs/especificacao/12-contrato-fs-ssc-e-assisscript.md).
+- **Exemplos de rascunho:** [exemplos/rascunho](exemplos/rascunho).
+
+## Como este repositório se relaciona com o AssisScript
+
+Este repositório é a fonte oficial do FluxStyle. O AssisScript continua
+distribuindo uma cópia de `std/fluxstyle.assis` na stdlib, sincronizada a
+partir daqui. Para usar a versão deste repositório, coloque a raiz dele (e a do
+HTDL) no `ASSIS_PATH`, que tem prioridade sobre a stdlib:
+
+```sh
+ASSIS_PATH=/caminho/FluxStyle-FS-:/caminho/Hypertext-Div-Language-HTDL- assis run app.assis
+```
+
+## Testes
+
+Precisam de checkouts do AssisScript e do HTDL, ao lado deste repositório ou
+indicados por `ASSISSCRIPT_ROOT` e `HTDL_ROOT`:
+
+```sh
+git clone https://github.com/Vibe-O-Coder/AssisScript ../AssisScript
+git clone https://github.com/Vibe-O-Coder/Hypertext-Div-Language-HTDL- ../Hypertext-Div-Language-HTDL-
+make -C ../AssisScript -B bin/assis
+python3 tests/test-fluxstyle.py
+```
+
+A CI usa o HTDL da `main`.
+
+## Licença
+
+CC BY-NC-SA 4.0, a mesma do AssisScript.

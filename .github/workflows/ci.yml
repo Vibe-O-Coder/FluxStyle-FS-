@@ -6,7 +6,13 @@ jobs:
   linux:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      # actions/checkout não aceita repositórios com objetos SHA-256, então o checkout é manual.
+      - name: Checkout (repositório SHA-256)
+        run: |
+          git init -q --object-format=sha256 .
+          git remote add origin https://github.com/${{ github.repository }}
+          git fetch -q --depth 1 origin "${{ github.event.pull_request.head.ref || github.ref_name }}"
+          git checkout -q FETCH_HEAD
       - name: Compilador AssisScript (master)
         uses: actions/checkout@v4
         with:

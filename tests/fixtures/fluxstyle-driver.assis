@@ -16,6 +16,6 @@ safe fn main():int{
     val node:doctree::NodeId=htdl::find_id(store.active_document().nodes(),utf8("card"));
     val result:htdl::Diagnostic=program.evaluate(store.active_document(),node,input,1,style);
     print(result.code,result.start,result.end,result.line,result.column,result.end_line,result.end_column);
-    print(style.version());for(let p:int=1;p<=15;p++){if(style.has(p)){print(p,style.value(p));}}
+    print(style.version());for(let p:int=1;p<=26;p++){if(style.has(p)){print(p,style.value(p));}}
     return 0;
 }

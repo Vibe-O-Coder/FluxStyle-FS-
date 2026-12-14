@@ -28,3 +28,5 @@ jobs:
       - run: make -C .assisscript -B bin/assis
       - name: Testes FluxStyle
         run: python3 tests/test-fluxstyle.py
+      - name: FS 0.2
+        run: python3 tests/test-fluxstyle-02.py

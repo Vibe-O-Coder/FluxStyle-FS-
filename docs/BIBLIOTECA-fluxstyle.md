@@ -63,3 +63,5 @@ células page efetivas: Number(1,0) indica índice não compartilhado; código 0
 é valor resolvido, 201/304 indicam tipo/conflito. São operações do host.
 Layout/desenho, loader HTDL 0.2, Reader, inspector e FS no LSP seguem abertos.
 O host aplica políticas/semântica atual antes de publicar geometria.
+
+Continuação 14/12/2026 (FS 0.3): `fluxstyle 0.3;` acrescenta target.scale (27), target.rotate (28, sufixo `deg`) e target.opacity (29) para o SansSCript 0.2. `Style` guarda 29 propriedades e `commit` aceita 15, 26 ou 29 valores. Detalhes em [FS-0.3.md](FS-0.3.md).

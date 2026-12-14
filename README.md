@@ -34,6 +34,13 @@ atributo, `>`, descendente, `:not`...), `token`, `extends`/`override`, herança 
 seletores só escolhem nós e cada propriedade de um nó continua tendo um único produtor.
 Veja [docs/FS-0.2.md](docs/FS-0.2.md) e [exemplos/0.2/cartao.fxs](exemplos/0.2/cartao.fxs).
 
+
+## FluxStyle 0.3
+
+`fluxstyle 0.3;` acrescenta os destinos `target.scale`, `target.rotate` (com o sufixo `deg`) e
+`target.opacity`, que o [SansSCript 0.2](https://github.com/Vibe-O-Coder/SansSCript-SSC-) anima com molas.
+Especificação em [docs/FS-0.3.md](docs/FS-0.3.md); exemplo em [`exemplos/0.3`](exemplos/0.3).
+
 ## Estado
 
 - **Implementação:** [`std/fluxstyle.assis`](std/fluxstyle.assis), em AssisScript.

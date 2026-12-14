@@ -19,7 +19,7 @@ class FluxStyle02(fs01.FluxStyle):
     def test_header_gates_every_extension(self):
         for source in ['bind button to A; flow A {}','token a = 1px;','style .card { width: 1px; }',
                        'flow A { 1px -> layout.margin; } bind .card to A;','flow B extends A {} flow A {}',
-                       'fluxstyle 0.3;','fluxstyle 0.2']:
+                       'fluxstyle 0.4;','fluxstyle 0.2']:
             self.parse(source,202 if 'margin' in source else 102)
         self.assertEqual(self.parse('fluxstyle 0.1; flow A { 1px -> target.offsetY; } bind .card to A;'),{15:PX})
 
@@ -100,6 +100,23 @@ class FluxStyle02(fs01.FluxStyle):
         self.parse(H+'style .card { width: 1px; } style button { width: 2px; }',0,302)
         self.parse(H+'flow A { 1px -> layout.width; } bind .card to A; style button { width: 2px; }',0,302)
         self.assertEqual(self.parse(H+'style .card { input on: bool = self.disabled; offsetY: choose(on, 4px, 0px); }'),{15:4*PX})
+
+    def test_fs03_transform_targets(self):
+        H3='fluxstyle 0.3;\n'
+        self.assertEqual(self.parse(H3+'flow A { 1.5 -> target.scale; -4deg -> target.rotate; 0.25 -> target.opacity; 2px -> target.offsetY; } bind .card to A;'),
+                         {27:PX*3//2,28:-4*PX,29:PX//4,15:2*PX})
+        self.assertEqual(self.parse(H3+'style .card { scale: 2; rotate: 90deg; target.opacity: 1; }'),{27:2*PX,28:90*PX,29:PX})
+        self.assertEqual(self.parse(H3+'token tilt = 3deg; flow A { tilt * 2 -> target.rotate; } bind .card to A;'),{28:6*PX})
+        # The new targets and the deg suffix need the 0.3 header.
+        self.parse(H+'flow A { 1 -> target.scale; }',202)
+        self.parse(H+'flow A { 1deg -> target.rotate; }',201)
+        self.parse(H+'style .card { scale: 1; }',202)
+        # Domains: scale 0..16, rotate -3600deg..3600deg, opacity 0..1; all are numbers.
+        for source in ['17 -> target.scale','-1 -> target.scale','3601deg -> target.rotate','1.5 -> target.opacity','-0.5 -> target.opacity']:
+            self.parse(H3+'flow A { '+source+'; } bind .card to A;',0,404)
+        self.parse(H3+'flow A { 2px -> target.scale; }',201)
+        # The FS 0.3 example (paired with SansSCript 0.2); `state(...)` comes from the page at run time.
+        self.parse((fs01.ROOT/'exemplos/0.3/cartao.fxs').read_text(encoding='utf-8'),0,204)
 
     def test_example_resource_parses(self):
         source=(fs01.ROOT/'exemplos/0.2/cartao.fxs').read_text(encoding='utf-8')

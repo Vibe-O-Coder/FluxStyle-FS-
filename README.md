@@ -25,6 +25,15 @@ bind .card to CardVisuals;
 
 O movimento até `target.*` é calculado pelo [SansSCript](https://github.com/Vibe-O-Coder/SansSCript-SSC-).
 
+## FluxStyle 0.2
+
+Com o cabeçalho `fluxstyle 0.2;` o mesmo modelo de flow ganha seletores no `bind` (tipo HTDL,
+atributo, `>`, descendente, `:not`...), `token`, `extends`/`override`, herança declarada
+(`parent.paint.text`), propriedades novas (margem, mínimos/máximos, borda, `justify`, `wrap`...),
+`mix()`, `grid()` e o atalho opcional `style seletor { propriedade: valor; }`. Não há cascata:
+seletores só escolhem nós e cada propriedade de um nó continua tendo um único produtor.
+Veja [docs/FS-0.2.md](docs/FS-0.2.md) e [exemplos/0.2/cartao.fxs](exemplos/0.2/cartao.fxs).
+
 ## Estado
 
 - **Implementação:** [`std/fluxstyle.assis`](std/fluxstyle.assis), em AssisScript.
@@ -58,6 +67,7 @@ git clone https://github.com/Vibe-O-Coder/AssisScript ../AssisScript
 git clone https://github.com/Vibe-O-Coder/Hypertext-Div-Language-HTDL- ../Hypertext-Div-Language-HTDL-
 make -C ../AssisScript -B bin/assis
 python3 tests/test-fluxstyle.py
+python3 tests/test-fluxstyle-02.py
 ```
 
 A CI usa o HTDL da `main`.

@@ -24,6 +24,7 @@ def nearest_positive(x):
 def literal(x):return bootstrap.literal(x)
 
 class FluxStyle(base.Evolution):
+    DRIVER='fluxstyle-driver.assis'
     fault_program=bootstrap.HTDLParser.fault_program
     def invoke(self,*args,**kwargs):
         if args and args[0] in ('check','build','run','ir'):args=(*args,'--safe')
@@ -34,7 +35,7 @@ class FluxStyle(base.Evolution):
         cls.shared=tempfile.TemporaryDirectory(prefix='assis-fs-');cls.drivers=[]
         for mode,flags in [('optimized',[]),('reference',['--no-opt'])]:
             binary=Path(cls.shared.name)/(mode+'.exe')
-            r=subprocess.run([str(base.COMPILER),'build',str(ROOT/'tests/fixtures/fluxstyle-driver.assis'),'--safe','--debug','-o',str(binary),*flags],capture_output=True,timeout=60)
+            r=subprocess.run([str(base.COMPILER),'build',str(ROOT/'tests/fixtures'/cls.DRIVER),'--safe','--debug','-o',str(binary),*flags],capture_output=True,timeout=60)
             if r.returncode:raise AssertionError(r.stderr.decode(errors='replace'))
             cls.drivers.append((mode,binary))
 
@@ -250,10 +251,10 @@ class FluxStyle(base.Evolution):
 
     def test_all_native_formats_generated_without_ast_fallback(self):
         for flags in [[],['--no-opt']]:
-            result=self.invoke('ir',ROOT/'tests/fixtures/fluxstyle-driver.assis',*flags)
+            result=self.invoke('ir',ROOT/'tests/fixtures'/self.DRIVER,*flags)
             self.assertEqual(result.returncode,0,result.stderr);self.assertEqual(json.loads(result.stdout)['astFallbacks'],0)
             for target in ['windows-x64','linux-x64','linux-arm64','macos-x64','macos-arm64']:
-                result=self.invoke('build',ROOT/'tests/fixtures/fluxstyle-driver.assis','--target',target,'-o',self.temp/target,*flags)
+                result=self.invoke('build',ROOT/'tests/fixtures'/self.DRIVER,'--target',target,'-o',self.temp/target,*flags)
                 self.assertEqual(result.returncode,0,(target,result.stderr))
 
 if __name__=='__main__':

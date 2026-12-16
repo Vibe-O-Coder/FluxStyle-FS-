@@ -1,0 +1,14 @@
+// Fontes das entradas que o host precisa fornecer (Program.input_source).
+import "std/fluxstyle.assis";
+
+safe fn fonte(borrow p:fluxstyle::Program,borrow nome:slice<byte>):int{return p.input_source(p.input_index(0,nome));}
+
+safe fn test_fontes_das_entradas():void{
+    own p:fluxstyle::Program=new fluxstyle::Program(utf8("fluxstyle 0.3; flow A { input h:bool=self.hovered; input f:bool=self.focused; input k:bool=self.pressed; input r:bool=env.reducedMotion; input c:colorScheme=env.colorScheme; input t:number=env.textScale; input w:length=parent.availableWidth; input s:bool=state(\"a\",false); input d:bool=self.disabled; choose(h,1px,0px) -> target.offsetY; } bind .x to A;"),4000000);
+    assert(p.is_open());
+    assert(fonte(p,utf8("h"))==3 && fonte(p,utf8("f"))==2 && fonte(p,utf8("k"))==4);
+    assert(fonte(p,utf8("r"))==8 && fonte(p,utf8("c"))==9 && fonte(p,utf8("t"))==11 && fonte(p,utf8("w"))==1);
+    assert(fonte(p,utf8("s"))== -1 && fonte(p,utf8("d"))== -1);
+    assert(p.input_type(p.input_index(0,utf8("h")))==1 && p.input_type(p.input_index(0,utf8("c")))==10);
+    assert(p.input_source(-1)== -1 && p.input_source(p.input_slots())== -1 && p.input_slots()>0);
+}

@@ -672,6 +672,22 @@ public final class Program{
         while(f>=0){for(let i:int=0;i<self.definition_count;i++){val index:int=self.definitions[i];val p:int=index*16;
             if(self.nodes[p]==3 && self.nodes[p+8]==f && self.eq(self.nodes[p+9],self.nodes[p+10],name)){return index;}}f=self.base(f);}return -1;
     }
+    /// Size of the program-local input index space (the capacity Inputs needs).
+    fn input_slots(borrow self):int{if(!self.active){return 0;}return self.count;}
+    /// What the host must supply at `index`: 1 parent.availableWidth, 2 self.focused,
+    /// 3 self.hovered, 4 self.pressed, 7 self.invalid, 8 env.reducedMotion,
+    /// 9 env.colorScheme, 10 env.contrast, 11 env.textScale, 100+p parent.<property p>.
+    /// -1 = not an input, or one the engine fills itself (self.disabled, self.checked, state()).
+    fn input_source(borrow self,index:int):int{
+        if(!self.active || index<0 || index>=self.count){return -1;}val p:int=index*16;
+        if(self.nodes[p]!=3){return -1;}val source:int=self.nodes[p+1];
+        if(source==5 || source==6 || source==12){return -1;}return source;
+    }
+    /// FS type of the input at `index` (1 bool, 2 int, 3 length, ...), or 0.
+    fn input_type(borrow self,index:int):int{
+        if(!self.active || index<0 || index>=self.count){return 0;}val p:int=index*16;
+        if(self.nodes[p]!=3){return 0;}return self.nodes[p+5];
+    }
     fn flow_index(borrow self,borrow name:slice<byte>):int{
         if(!self.active){return -1;}for(let i:int=0;i<self.flow_count;i++){if(self.eq(self.flows[i*6],self.flows[i*6+1],name)){return i;}}return -1;
     }

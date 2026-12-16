@@ -16,6 +16,11 @@ class FluxStyle02(fs01.FluxStyle):
         values=self.parse(H+f'flow A {{ 7px -> target.offsetY; }} bind {selector} to A;')
         self.assertEqual(values.get(15),7*PX if expect else None,selector)
 
+    def test_host_can_list_input_sources(self):
+        import subprocess
+        r=subprocess.run([str(fs01.base.COMPILER),'test',str(Path(__file__).with_name('fixtures')/'entradas.assis')],capture_output=True,timeout=300)
+        self.assertEqual(r.returncode,0,r.stdout.decode(errors='replace')+r.stderr.decode(errors='replace'))
+
     def test_header_gates_every_extension(self):
         for source in ['bind button to A; flow A {}','token a = 1px;','style .card { width: 1px; }',
                        'flow A { 1px -> layout.margin; } bind .card to A;','flow B extends A {} flow A {}',

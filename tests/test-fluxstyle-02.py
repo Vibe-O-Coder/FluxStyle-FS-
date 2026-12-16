@@ -21,6 +21,13 @@ class FluxStyle02(fs01.FluxStyle):
         r=subprocess.run([str(fs01.base.COMPILER),'test',str(Path(__file__).with_name('fixtures')/'entradas.assis')],capture_output=True,timeout=300)
         self.assertEqual(r.returncode,0,r.stdout.decode(errors='replace')+r.stderr.decode(errors='replace'))
 
+    def test_sixty_flows_fit(self):
+        many=''.join(f'flow F{i} {{ {i}px -> target.offsetY; }} ' for i in range(59))
+        self.assertEqual(self.parse(H+many+'flow Last { 7px -> target.offsetY; } bind .card to Last;'),{15:7*PX})
+        styles=''.join(f'style .s{i} {{ width: {i+1}px; }} ' for i in range(59))
+        self.parse(H+styles+'style .card { width: 9px; }',0)
+        self.parse(H+many+'flow X {} flow Y {}',401)
+
     def test_header_gates_every_extension(self):
         for source in ['bind button to A; flow A {}','token a = 1px;','style .card { width: 1px; }',
                        'flow A { 1px -> layout.margin; } bind .card to A;','flow B extends A {} flow A {}',

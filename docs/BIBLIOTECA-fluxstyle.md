@@ -16,6 +16,12 @@ vértices, 128 binds, 480 saídas e profundidade 64. Nomes têm até 128 bytes.
 
 `flow_index(name)` encontra flow por nome; `input_index(flow,name)` encontra
 um input da revisão compilada. São índices locais, sem autoridade de página.
+Para o host saber o que preencher em cada nó, `input_slots()` dá o tamanho do
+espaço de índices, `input_source(index)` diz a origem (1 `parent.availableWidth`,
+2 `self.focused`, 3 `self.hovered`, 4 `self.pressed`, 7 `self.invalid`,
+8 `env.reducedMotion`, 9 `env.colorScheme`, 10 `env.contrast`, 11 `env.textScale`,
+100+p `parent.<propriedade p>`; -1 quando não é input ou o motor preenche sozinho)
+e `input_type(index)` o tipo.
 `try_new Inputs(capacity)` aceita capacidade 1..2048; `set(index,type,value)`
 valida valores tipados e `clear()` remove os fornecidos. Use `is_ready()`.
 Estado ausente usa seu padrão; chaves/escopos iguais têm um valor coerente

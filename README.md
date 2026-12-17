@@ -41,6 +41,12 @@ Veja [docs/FS-0.2.md](docs/FS-0.2.md) e [exemplos/0.2/cartao.fxs](exemplos/0.2/c
 `target.opacity`, que o [SansSCript 0.2](https://github.com/Vibe-O-Coder/SansSCript-SSC-) anima com molas.
 Especificação em [docs/FS-0.3.md](docs/FS-0.3.md); exemplo em [`exemplos/0.3`](exemplos/0.3).
 
+## FluxStyle 0.4
+
+`fluxstyle 0.4;` estiliza os componentes próprios do HTDL pelo nome (`style x-produto { ... }`,
+`x-produto > heading`) e faz os seletores conhecerem os tipos e atributos do HTDL 0.3 a 0.5.
+Especificação em [docs/FS-0.4.md](docs/FS-0.4.md).
+
 ## Estado
 
 - **Implementação:** [`std/fluxstyle.assis`](std/fluxstyle.assis), em AssisScript.

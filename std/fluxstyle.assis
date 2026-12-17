@@ -98,7 +98,7 @@ public final class Style{
 public final class Program{
     private own source:*byte;private own nodes:*int;private own marks:*int;private own values:*int;
     private own definitions:*int;private own flows:*int;private own bindings:*int;private own outputs:*int;private own pending:*int;
-    private own simples:*int;private let simple_count:int;private let v2:bool;private let v3:bool;
+    private own simples:*int;private let simple_count:int;private let v2:bool;private let v3:bool;private let v4:bool;
     private let length:int;private let cursor:int;private let token:int;private let begin:int;private let end:int;
     private let literal:int;private let literal_type:int;private let count:int;private let definition_count:int;
     private let flow_count:int;private let binding_count:int;private let output_count:int;private let current_flow:int;
@@ -430,20 +430,38 @@ public final class Program{
             at=stop+1;index++;}return 0;
     }
     private fn known_type(borrow self,a:int,b:int):bool{
-        return self.word_index(utf8("document head title body container paragraph text heading button meta script main section header footer nav link list item label input form image presentation emphasis strong code span break separator quote preformatted table row cell header-cell figure caption article aside details summary select option textarea"),a,b)!=0;
+        if(self.word_index(utf8("document head title body container paragraph text heading button meta script main section header footer nav link list item label input form image presentation emphasis strong code span break separator quote preformatted table row cell header-cell figure caption article aside details summary select option textarea"),a,b)!=0){return true;}
+        // FS 0.4 knows the HTDL 0.3 and 0.4 types too (component and slot vanish when the parser expands them).
+        return self.v4 && self.word_index(utf8("video audio track definitions term definition dialog group legend progress meter mark small abbreviation time subscript superscript keyboard source canvas"),a,b)!=0;
+    }
+    /// FS 0.4: `x-name` chooses the elements that came from a use of that HTDL component (key 54).
+    /// The name follows the HTDL rule: `x-`, a lowercase letter or digit, then lowercase letters,
+    /// digits and `-`, up to 64 bytes.
+    private fn component_name(borrow self,a:int,b:int):bool{
+        if(!self.v4 || b-a<3 || b-a>64 || self.source[a]!=120 || self.source[a+1]!=45){return false;}
+        for(let i:int=a+2;i<b;i++){val c:int=int(self.source[i]);
+            if(!((c>=97 && c<=122) || digit(c) || (c==45 && i>a+2))){return false;}}
+        return true;
     }
     /// HTDL attribute keys usable in [name] and [name=value]; 0 when unknown.
     private fn attribute_key(borrow self,a:int,b:int):int{
         val key:int=self.word_index(utf8("type version lang level id class hidden disabled action a11y-label name content src format href ordered for kind value placeholder required checked alt a11y-live"),a,b);
         if(key!=0){return key;}
-        val extra:int=self.word_index(utf8("language cite columns rows open selected"),a,b);if(extra!=0){return 30+extra;}return 0;
+        val extra:int=self.word_index(utf8("language cite columns rows open selected"),a,b);if(extra!=0){return 30+extra;}
+        if(!self.v4){return 0;}
+        // FS 0.4: HTDL 0.3 (37..50), 0.4 (51, 52) and 0.5 (55..57) attributes.
+        val later:int=self.word_index(utf8("poster controls loop muted autoplay min max step min-length max-length datetime expansion a11y-description multiple width height"),a,b);
+        if(later!=0){return 36+later;}
+        val newest:int=self.word_index(utf8("accept max-size pattern"),a,b);if(newest!=0){return 54+newest;}return 0;
     }
     private fn compound(borrow mut self,negated:bool):bool{
         let any:bool=false;let parts:int=0;
         if(self.cursor<self.length && self.source[self.cursor]==42){self.cursor++;self.push_simple(9,0,0,0,0);any=true;}
         else{val start:int=self.cursor;val stop:int=self.scan_name();
             if(stop>0){if(self.eq(start,stop,utf8("to"))){self.fail(102,start,stop);return false;}
-                if(!self.known_type(start,stop)){self.fail(208,start,stop);return false;}self.push_simple(1,start,stop,0,0);any=true;}}
+                if(self.component_name(start,stop)){self.push_simple(10,start,stop,0,0);any=true;}
+                else if(!self.known_type(start,stop)){self.fail(208,start,stop);return false;}
+                else{self.push_simple(1,start,stop,0,0);any=true;}}}
         while(self.code==0 && self.cursor<self.length){
             val c:int=int(self.source[self.cursor]);
             if(c==46 || c==35){self.cursor++;val start:int=self.cursor;val stop:int=self.scan_name();
@@ -633,10 +651,10 @@ public final class Program{
            self.flows==null || self.bindings==null || self.outputs==null || self.pending==null || self.simples==null){self.fail(401,0,0);return;}
         if(self.length>=3 && self.source[0]==239 && self.source[1]==187 && self.source[2]==191){self.cursor=3;}
         self.next();
-        // Optional header `fluxstyle 0.2;`/`0.3;` enables the extensions; `fluxstyle 0.1;` is the default.
+        // Optional header `fluxstyle 0.2;`/`0.3;`/`0.4;` enables the extensions; `fluxstyle 0.1;` is the default.
         if(self.word(utf8("fluxstyle"))){self.next();
-            if(self.token!=2 || self.literal_type!=2 || (self.literal!=19661 && self.literal!=13107 && self.literal!=6554)){self.fail(102,self.begin,self.end);}
-            else{self.v2=self.literal!=6554;self.v3=self.literal==19661;self.next();self.expect(59);}}
+            if(self.token!=2 || self.literal_type!=2 || (self.literal!=26214 && self.literal!=19661 && self.literal!=13107 && self.literal!=6554)){self.fail(102,self.begin,self.end);}
+            else{self.v2=self.literal!=6554;self.v4=self.literal==26214;self.v3=self.literal==19661 || self.v4;self.next();self.expect(59);}}
         while(self.code==0 && self.token!=0){
             if(self.word(utf8("flow"))){self.flow_declaration();}
             else if(self.word(utf8("bind"))){self.binding();}
@@ -728,6 +746,7 @@ public final class Program{
             if(kind==1){ok=htdl::value_equals(tree,htdl::attribute(tree,node,1),slice_of(self.source,a,b-a));}
             else if(kind==2){ok=self.has_class(tree,node,a,b);}
             else if(kind==3){ok=htdl::value_equals(tree,htdl::attribute(tree,node,5),slice_of(self.source,a,b-a));}
+            else if(kind==10){ok=htdl::value_equals(tree,htdl::attribute(tree,node,54),slice_of(self.source,a,b-a));}
             else if(kind==4){ok=!doctree::absent(htdl::attribute(tree,node,a));}
             else if(kind==5){val c:int=self.simples[p+3];ok=htdl::value_equals(tree,htdl::attribute(tree,node,a),slice_of(self.source,c,self.simples[p+4]-c));}
             else if(kind==12){ok=htdl::value_equals(tree,htdl::attribute(tree,node,a),utf8("true"));}

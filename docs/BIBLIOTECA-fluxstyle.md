@@ -71,3 +71,5 @@ Layout/desenho, loader HTDL 0.2, Reader, inspector e FS no LSP seguem abertos.
 O host aplica políticas/semântica atual antes de publicar geometria.
 
 Continuação 14/12/2026 (FS 0.3): `fluxstyle 0.3;` acrescenta target.scale (27), target.rotate (28, sufixo `deg`) e target.opacity (29) para o SansSCript 0.2. `Style` guarda 29 propriedades e `commit` aceita 15, 26 ou 29 valores. Detalhes em [FS-0.3.md](FS-0.3.md).
+
+Continuação 17/12/2026 (FS 0.4): `fluxstyle 0.4;` aceita `x-nome` nos seletores (elemento que veio de um uso do componente HTDL, chave 54) e os tipos/atributos do HTDL 0.3 a 0.5. Detalhes em [FS-0.4.md](FS-0.4.md).

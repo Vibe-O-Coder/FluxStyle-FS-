@@ -30,3 +30,5 @@ jobs:
         run: python3 tests/test-fluxstyle.py
       - name: FS 0.2
         run: python3 tests/test-fluxstyle-02.py
+      - name: FS 0.4
+        run: python3 tests/test-fluxstyle-04.py

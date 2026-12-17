@@ -1,0 +1,30 @@
+import "std/fluxstyle.assis";
+// FS 0.4 driver: the first stdin line names the node (an id, then optional digits: n-th element child),
+// the rest is the FS source.
+safe fn main():int{
+    own source:*byte=try_alloc<byte>(65537);own chunk:*byte=try_alloc<byte>(4096);
+    if(source==null || chunk==null){return 2;}let size:int=0;
+    while(true){val n:int=read_bytes(chunk,4096);if(n<0){return 2;}if(n==0){break;}
+        if(n>65536-size){print(401,0,0,1,1,1,1);return 0;}
+        for(let i:int=0;i<n;i++){source[size+i]=chunk[i];}size+=n;}
+    let line:int=0;while(line<size && source[line]!=10){line++;}if(line==size){return 2;}
+    own program:fluxstyle::Program=try_new fluxstyle::Program(slice_of(source,line+1,size-line-1),1000000);
+    if(program==null){return 2;}val diagnostic:htdl::Diagnostic=program.diagnostic();
+    print(diagnostic.code,diagnostic.start,diagnostic.end,diagnostic.line,diagnostic.column,diagnostic.end_line,diagnostic.end_column);
+    if(!program.is_open()){return 0;}
+    own input:fluxstyle::Inputs=try_new fluxstyle::Inputs(2048);own style:fluxstyle::Style=try_new fluxstyle::Style();
+    own store:documents::Store=try_new documents::Store(1000000,1000,100);
+    if(input==null || style==null || store==null || !input.is_ready() || !style.is_ready()){return 2;}
+    // main > (x-card#p1.featured = article > (heading, paragraph > x-badge = mark), article#plain > heading, video#v1)
+    assert(htdl::load_catalog(store,1,utf8("<div type=document version=\"0.4\" lang=en><div type=head><div type=title>FS</div><div type=component name=x-badge base=mark><div type=slot name=text>new</div></div><div type=component name=x-card base=article><div type=heading level=2><div type=slot name=title></div></div><div type=paragraph><div type=slot name=body>-</div> <div type=x-badge></div></div></div></div><div type=body><div type=main><div type=x-card id=p1 class=featured><div type=slot name=title>Coffee</div></div><div type=article id=plain><div type=heading level=2>Tea</div></div><div type=video id=v1 src=\"a.webm\" controls=true width=320 a11y-label=Clip></div></div></div></div>")).code==0);
+    let name:int=0;while(name<line && source[name]!=47){name++;}
+    let node:doctree::NodeId=htdl::find_id(store.active_document().nodes(),slice_of(source,0,name));
+    for(let i:int=name+1;i<line;i++){if(source[i]==47){continue;}if(doctree::absent(node)){return 3;}
+        node=htdl::first_element(store.active_document().nodes(),node);
+        for(let k:int=48;k<int(source[i]);k++){if(doctree::absent(node)){return 3;}node=htdl::next_element(store.active_document().nodes(),node);}}
+    if(doctree::absent(node)){return 3;}
+    val result:htdl::Diagnostic=program.evaluate(store.active_document(),node,input,1,style);
+    print(result.code,result.start,result.end,result.line,result.column,result.end_line,result.end_column);
+    print(style.version());for(let p:int=1;p<=29;p++){if(style.has(p)){print(p,style.value(p));}}
+    return 0;
+}

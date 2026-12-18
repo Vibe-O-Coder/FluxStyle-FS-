@@ -32,3 +32,7 @@ jobs:
         run: python3 tests/test-fluxstyle-02.py
       - name: FS 0.4
         run: python3 tests/test-fluxstyle-04.py
+      - name: FS 0.5 e fluxspace
+        run: |
+          python3 tools/fluxspace_reference.py
+          python3 tests/test-fluxstyle-05.py

@@ -95,6 +95,8 @@ public final class Style{
 }
 
 /// Closed, bounded parser/type graph/evaluator. No effects or final geometry inputs.
+const OVERRIDES:int=256;const OVERRIDE_BYTES:int=544;
+
 public final class Program{
     private own source:*byte;private own nodes:*int;private own marks:*int;private own values:*int;
     private own definitions:*int;private own flows:*int;private own bindings:*int;private own outputs:*int;private own pending:*int;
@@ -103,6 +105,9 @@ public final class Program{
     private let literal:int;private let literal_type:int;private let count:int;private let definition_count:int;
     private let flow_count:int;private let binding_count:int;private let output_count:int;private let current_flow:int;
     private let code:int;private let first:int;private let last:int;private let work:int;private let active:bool;
+    // Classes given by the page script (host), in place of the class attribute: up to
+    // 256 nodes, each a space-separated list of up to 544 bytes. Allocated on first use.
+    private own override_ids:*int;private own override_names:*byte;private own override_sizes:*int;private let override_count:int;
 
     private fn fail(borrow mut self,code:int,start:int,end:int):void{
         if(self.code==0){self.code=code;self.first=start;self.last=end;}
@@ -707,6 +712,32 @@ public final class Program{
         if(self.nodes[p]!=3){return -1;}val source:int=self.nodes[p+1];
         if(source==5 || source==6 || source==12){return -1;}return source;
     }
+    /// `state(key, default)` input at `index`: 1 page scope, 2 `scope: node`, 0 not a state input.
+    /// The host may supply its value in Inputs like any other input (bool, or int as Q16).
+    fn input_state_scope(borrow self,index:int):int{
+        if(!self.active || index<0 || index>=self.count){return 0;}val p:int=index*16;
+        if(self.nodes[p]!=3 || self.nodes[p+1]!=12){return 0;}return 1+self.nodes[p+15];
+    }
+    /// The key of a state input (empty if `index` is not one).
+    fn input_state_key(borrow self,index:int):borrow(self) slice<byte>{
+        if(self.input_state_scope(index)==0){return slice_of(self.source,0,0);}val p:int=index*16;
+        return slice_of(self.source,self.nodes[p+13],self.nodes[p+14]-self.nodes[p+13]);
+    }
+    /// Classes of `node` as the page script left them (space-separated names), used by
+    /// `.class` selectors in place of the class attribute until clear_class_overrides.
+    /// false when the table (256 nodes, 544 bytes each) is full or memory is short.
+    fn override_classes(borrow mut self,node:doctree::NodeId,borrow names:slice<byte>):bool{
+        if(!self.active || len(names)>OVERRIDE_BYTES){return false;}
+        if(self.override_ids==null){
+            self.override_ids=try_alloc<int>(OVERRIDES*3);self.override_names=try_alloc<byte>(OVERRIDES*OVERRIDE_BYTES);self.override_sizes=try_alloc<int>(OVERRIDES);
+            if(self.override_ids==null || self.override_names==null || self.override_sizes==null){return false;}}
+        let o:int=self.override_of(node);
+        if(o<0){if(self.override_count>=OVERRIDES){return false;}o=self.override_count;self.override_count++;
+            self.override_ids[o*3]=node.instance;self.override_ids[o*3+1]=node.slot;self.override_ids[o*3+2]=node.generation;}
+        for(let i:int=0;i<len(names);i++){self.override_names[o*OVERRIDE_BYTES+i]=names[i];}self.override_sizes[o]=len(names);
+        return true;
+    }
+    fn clear_class_overrides(borrow mut self):void{self.override_count=0;}
     /// FS type of the input at `index` (1 bool, 2 int, 3 length, ...), or 0.
     fn input_type(borrow self,index:int):int{
         if(!self.active || index<0 || index>=self.count){return 0;}val p:int=index*16;
@@ -731,7 +762,23 @@ public final class Program{
         if(self.nodes[p+5]==2 && value%65536!=0){return new Number(201,0);}return new Number(0,value);
     }
     private fn tick(borrow mut self):bool{self.work++;if(self.work>1000000){self.fail(401,0,0);return false;}return true;}
+    private fn override_of(borrow self,node:doctree::NodeId):int{
+        for(let i:int=0;i<self.override_count;i++){
+            if(self.override_ids[i*3]==node.instance && self.override_ids[i*3+1]==node.slot && self.override_ids[i*3+2]==node.generation){return i;}}
+        return -1;
+    }
     private fn has_class(borrow mut self,borrow tree:doctree::Tree,node:doctree::NodeId,start:int,end:int):bool{
+        val o:int=self.override_of(node);
+        if(o>=0){
+            val base:int=o*OVERRIDE_BYTES;val size:int=self.override_sizes[o];let at:int=0;
+            while(at<size){let stop:int=at;while(stop<size && self.override_names[base+stop]!=32){stop++;}
+                if(!self.tick()){return false;}
+                if(stop-at==end-start){let same:bool=true;
+                    for(let i:int=0;i<end-start;i++){if(self.override_names[base+at+i]!=self.source[start+i]){same=false;break;}}
+                    if(same){return true;}}
+                at=stop+1;}
+            return false;
+        }
         val attribute:doctree::NodeId=htdl::attribute(tree,node,6);if(doctree::absent(attribute)){return false;}
         let at:int=0;while(at<htdl::value_size(tree,attribute)){
             let stop:int=at;while(stop<htdl::value_size(tree,attribute) && htdl::value_byte(tree,attribute,stop)!=32){

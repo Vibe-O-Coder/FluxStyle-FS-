@@ -21,6 +21,11 @@ class FluxStyle02(fs01.FluxStyle):
         r=subprocess.run([str(fs01.base.COMPILER),'test',str(Path(__file__).with_name('fixtures')/'entradas.assis')],capture_output=True,timeout=300)
         self.assertEqual(r.returncode,0,r.stdout.decode(errors='replace')+r.stderr.decode(errors='replace'))
 
+    def test_host_passes_page_script_classes_and_state(self):
+        import subprocess
+        r=subprocess.run([str(fs01.base.COMPILER),'test',str(Path(__file__).with_name('fixtures')/'script-da-pagina.assis')],capture_output=True,timeout=300)
+        self.assertEqual(r.returncode,0,r.stdout.decode(errors='replace')+r.stderr.decode(errors='replace'))
+
     def test_sixty_flows_fit(self):
         many=''.join(f'flow F{i} {{ {i}px -> target.offsetY; }} ' for i in range(59))
         self.assertEqual(self.parse(H+many+'flow Last { 7px -> target.offsetY; } bind .card to Last;'),{15:7*PX})

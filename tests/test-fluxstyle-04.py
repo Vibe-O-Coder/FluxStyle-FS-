@@ -50,7 +50,7 @@ class FluxStyle04(fs01.FluxStyle):
                 self.at('p1',header+f'flow A {{}} bind {selector} to A;',208)
         self.assertEqual(self.at('p1','fluxstyle 0.3; flow A { 2 -> target.scale; } bind article to A;'),{27:2*PX})
         self.assertEqual(self.at('p1',H+'flow A { 2 -> target.scale; } bind x-card to A;'),{27:2*PX})
-        self.at('p1','fluxstyle 0.5;',102)
+        self.at('p1','fluxstyle 0.6;',102)
 
     def test_new_types_and_attributes(self):
         for selector,expect in [('video',True),('video[controls]',True),('[controls=true]',True),('video[width=320]',True),

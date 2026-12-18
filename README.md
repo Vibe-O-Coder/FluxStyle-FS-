@@ -47,6 +47,13 @@ Especificação em [docs/FS-0.3.md](docs/FS-0.3.md); exemplo em [`exemplos/0.3`]
 `x-produto > heading`) e faz os seletores conhecerem os tipos e atributos do HTDL 0.3 a 0.5.
 Especificação em [docs/FS-0.4.md](docs/FS-0.4.md).
 
+## FluxStyle 0.5: 3D
+
+`fluxstyle 0.5;` posiciona, gira e escala objetos das cenas 3D do HTDL 0.7 (`target.x/y/z`,
+`target.rotateX/Y/Z`, `target.scaleX/Y/Z`; seletores `scene`, `model`, `camera`, `light`, `[shape]`) e traz
+o núcleo inteiro [`std/fluxspace.assis`](std/fluxspace.assis) (seno por tabela, matrizes, perspectiva).
+É a primeira etapa do FluxStyle 1.0 com 3D em tempo real. Especificação em [docs/FS-0.5.md](docs/FS-0.5.md).
+
 ## Estado
 
 - **Implementação:** [`std/fluxstyle.assis`](std/fluxstyle.assis), em AssisScript.

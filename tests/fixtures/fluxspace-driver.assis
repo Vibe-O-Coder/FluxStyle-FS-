@@ -1,0 +1,41 @@
+import "std/fluxspace.assis";
+// Lê linhas de stdin com uma operação e números; imprime o resultado de cada uma.
+// s a | c a | b x y z rx ry rz sx sy sz | m <24 números: pai e filho> | a <12 da matriz> px py pz | p x y z focal cx cy near
+safe fn numero(borrow t:*byte,size:int,borrow mut at:*int):int{
+    while(at[0]<size && (t[at[0]]==32 || t[at[0]]==10)){at[0]++;}
+    let negative:bool=false;if(at[0]<size && t[at[0]]==45){negative=true;at[0]++;}
+    let v:int=0;while(at[0]<size && t[at[0]]>=48 && t[at[0]]<=57){v=v*10+int(t[at[0]])-48;at[0]++;}
+    if(negative){return -v;}return v;
+}
+safe fn ler_matriz(borrow t:*byte,size:int,borrow mut at:*int):fluxspace::Matrix{
+    val a:int=numero(t,size,at);val b:int=numero(t,size,at);val c:int=numero(t,size,at);val d:int=numero(t,size,at);
+    val e:int=numero(t,size,at);val f:int=numero(t,size,at);val g:int=numero(t,size,at);val h:int=numero(t,size,at);
+    val i:int=numero(t,size,at);val x:int=numero(t,size,at);val y:int=numero(t,size,at);val z:int=numero(t,size,at);
+    return new fluxspace::Matrix(a,b,c,d,e,f,g,h,i,x,y,z);
+}
+safe fn mostrar(m:fluxspace::Matrix):void{print(m.m0,m.m1,m.m2,m.m3,m.m4,m.m5,m.m6,m.m7,m.m8,m.x,m.y,m.z);}
+safe fn main():int{
+    own t:*byte=try_alloc<byte>(4000000);own chunk:*byte=try_alloc<byte>(65536);own at:*int=try_alloc<int>(1);
+    if(t==null || chunk==null || at==null){return 2;}
+    let size:int=0;while(true){val n:int=read_bytes(chunk,65536);if(n<=0){break;}if(size+n>4000000){return 2;}
+        for(let i:int=0;i<n;i++){t[size+i]=chunk[i];}size+=n;}
+    at[0]=0;
+    while(true){
+        while(at[0]<size && (t[at[0]]==32 || t[at[0]]==10)){at[0]++;}if(at[0]>=size){break;}
+        val op:int=int(t[at[0]]);at[0]++;
+        if(op==115){print(fluxspace::sin_deg(numero(t,size,at)));}
+        else if(op==99){print(fluxspace::cos_deg(numero(t,size,at)));}
+        else if(op==98){val x:int=numero(t,size,at);val y:int=numero(t,size,at);val z:int=numero(t,size,at);
+            val rx:int=numero(t,size,at);val ry:int=numero(t,size,at);val rz:int=numero(t,size,at);
+            val sx:int=numero(t,size,at);val sy:int=numero(t,size,at);val sz:int=numero(t,size,at);
+            mostrar(fluxspace::build(x,y,z,rx,ry,rz,sx,sy,sz));}
+        else if(op==109){val p:fluxspace::Matrix=ler_matriz(t,size,at);val c:fluxspace::Matrix=ler_matriz(t,size,at);mostrar(fluxspace::compose(p,c));}
+        else if(op==97){val m:fluxspace::Matrix=ler_matriz(t,size,at);val x:int=numero(t,size,at);val y:int=numero(t,size,at);val z:int=numero(t,size,at);
+            val v:fluxspace::Vec3=fluxspace::apply(m,new fluxspace::Vec3(x,y,z));print(v.x,v.y,v.z);}
+        else if(op==112){val x:int=numero(t,size,at);val y:int=numero(t,size,at);val z:int=numero(t,size,at);
+            val f:int=numero(t,size,at);val cx:int=numero(t,size,at);val cy:int=numero(t,size,at);val near:int=numero(t,size,at);
+            val r:fluxspace::Projected=fluxspace::project(new fluxspace::Vec3(x,y,z),f,cx,cy,near);print(int(r.visible),r.x,r.y,r.depth);}
+        else{return 3;}
+    }
+    return 0;
+}

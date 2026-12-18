@@ -1,0 +1,95 @@
+namespace fluxspace;
+import "fluxspace_tabela.assis";
+
+// FS 0.5: núcleo 3D inteiro, sem ponto flutuante, igual em toda máquina.
+// Espelho bit a bit em tools/fluxspace_reference.py.
+//
+// Espaço da cena: mão direita, y para cima, z na direção de quem olha.
+// Ângulos em graus Q16.16; giro positivo = anti-horário olhando do eixo positivo para a origem.
+// Matriz: 3x3 por linhas em Q24 (rotação vezes escala) + translação Q16.
+// Ordem: p' = Rx * Ry * Rz * S * p + t (escala, depois Z, depois Y, depois X, depois a posição).
+
+public value struct Vec3{let x:int;let y:int;let z:int;}
+public value struct Matrix{
+    let m0:int;let m1:int;let m2:int;let m3:int;let m4:int;let m5:int;let m6:int;let m7:int;let m8:int;
+    let x:int;let y:int;let z:int;
+}
+/// Ponto na tela (Q16, origem no canto superior esquerdo) e profundidade (distância à câmera, Q16).
+public value struct Projected{let visible:bool;let x:int;let y:int;let depth:int;}
+
+const QUARTER:int=5898240;      // 90 graus em Q16
+const TURN:int=23592960;        // 360 graus em Q16
+const STEPS:int=1024;           // intervalos da tabela num quarto de volta
+const SPAN:int=6039797760;      // STEPS*QUARTER
+const LIMIT:int=1073741824;     // |entrada da matriz| em Q24: escala composta <= 64
+const MOVE:int=2147483648;      // |translação| em Q16: 32768 unidades
+const ONE:int=1073741824;       // 1 em Q30
+
+pure fn shift(value:int,bits:int):int{return (value+(1<<(bits-1)))>>bits;}
+pure fn floor_div(a:int,b:int):int{val q:int=a/b;if(a%b!=0 && (a<0)!=(b<0)){return q-1;}return q;}
+pure fn floor_mod(a:int,b:int):int{return a-floor_div(a,b)*b;}
+/// n/d arredondado (metade para cima), d > 0.
+public pure fn div_round(n:int,d:int):int{val q:int=floor_div(n,d);val r:int=n-q*d;if(2*r>=d){return q+1;}return q;}
+public pure fn clamp(value:int,limit:int):int{if(value>limit){return limit;}if(value< -limit){return -limit;}return value;}
+
+safe fn entry(i:int):int{
+    val t:slice<byte>=fluxspace_tabela::seno();val at:int=i*4;
+    return int(t[at])|(int(t[at+1])<<8)|(int(t[at+2])<<16)|(int(t[at+3])<<24);
+}
+safe fn quarter(u:int):int{
+    val i:int=u/QUARTER;val f:int=u%QUARTER;
+    if(i>=STEPS){return entry(STEPS);}
+    val a:int=entry(i);return a+((entry(i+1)-a)*f+QUARTER/2)/QUARTER;
+}
+/// Seno de um ângulo em graus Q16, resultado em Q30 (erro < 1 ULP de Q16).
+public safe fn sin_deg(angle:int):int{
+    val a:int=floor_mod(angle,TURN);val q:int=a/QUARTER;val t:int=(a%QUARTER)*STEPS;
+    if(q==0){return quarter(t);}if(q==1){return quarter(SPAN-t);}if(q==2){return -quarter(t);}return -quarter(SPAN-t);
+}
+public safe fn cos_deg(angle:int):int{return sin_deg(angle+QUARTER);}
+
+public pure fn identity():Matrix{return new Matrix(16777216,0,0,0,16777216,0,0,0,16777216,0,0,0);}
+
+/// Monta a transformação das nove propriedades do FS 0.5 (target.x..scaleZ), todas em Q16.
+public safe fn build(x:int,y:int,z:int,rx:int,ry:int,rz:int,sx:int,sy:int,sz:int):Matrix{
+    val cx:int=cos_deg(rx);val nx:int=sin_deg(rx);val cy:int=cos_deg(ry);val ny:int=sin_deg(ry);
+    val cz:int=cos_deg(rz);val nz:int=sin_deg(rz);
+    // A = Rx*Ry (Q30): linhas [cy,0,ny] [nx*ny,cx,-nx*cy] [-cx*ny,nx,cx*cy]
+    val a0:int=cy;val a2:int=ny;
+    val a3:int=shift(nx*ny,30);val a4:int=cx;val a5:int=shift(-nx*cy,30);
+    val a6:int=shift(-cx*ny,30);val a7:int=nx;val a8:int=shift(cx*cy,30);
+    // R = A*Rz, Rz = [cz,-nz,0] [nz,cz,0] [0,0,1]; a1 = 0.
+    val r0:int=shift(a0*cz,30);val r1:int=shift(-a0*nz,30);val r2:int=shift(a2*ONE,30);
+    val r3:int=shift(a3*cz+a4*nz,30);val r4:int=shift(-a3*nz+a4*cz,30);val r5:int=shift(a5*ONE,30);
+    val r6:int=shift(a6*cz+a7*nz,30);val r7:int=shift(-a6*nz+a7*cz,30);val r8:int=shift(a8*ONE,30);
+    // Colunas vezes a escala: Q30*Q16 >> 22 = Q24.
+    return new Matrix(clamp(shift(r0*sx,22),LIMIT),clamp(shift(r1*sy,22),LIMIT),clamp(shift(r2*sz,22),LIMIT),
+                      clamp(shift(r3*sx,22),LIMIT),clamp(shift(r4*sy,22),LIMIT),clamp(shift(r5*sz,22),LIMIT),
+                      clamp(shift(r6*sx,22),LIMIT),clamp(shift(r7*sy,22),LIMIT),clamp(shift(r8*sz,22),LIMIT),
+                      clamp(x,MOVE),clamp(y,MOVE),clamp(z,MOVE));
+}
+
+/// Pai depois filho: o resultado leva um ponto do espaço do filho ao espaço do pai do pai.
+public pure fn compose(p:Matrix,c:Matrix):Matrix{
+    return new Matrix(
+        clamp(shift(p.m0*c.m0+p.m1*c.m3+p.m2*c.m6,24),LIMIT),clamp(shift(p.m0*c.m1+p.m1*c.m4+p.m2*c.m7,24),LIMIT),clamp(shift(p.m0*c.m2+p.m1*c.m5+p.m2*c.m8,24),LIMIT),
+        clamp(shift(p.m3*c.m0+p.m4*c.m3+p.m5*c.m6,24),LIMIT),clamp(shift(p.m3*c.m1+p.m4*c.m4+p.m5*c.m7,24),LIMIT),clamp(shift(p.m3*c.m2+p.m4*c.m5+p.m5*c.m8,24),LIMIT),
+        clamp(shift(p.m6*c.m0+p.m7*c.m3+p.m8*c.m6,24),LIMIT),clamp(shift(p.m6*c.m1+p.m7*c.m4+p.m8*c.m7,24),LIMIT),clamp(shift(p.m6*c.m2+p.m7*c.m5+p.m8*c.m8,24),LIMIT),
+        clamp(p.x+shift(p.m0*c.x+p.m1*c.y+p.m2*c.z,24),MOVE),clamp(p.y+shift(p.m3*c.x+p.m4*c.y+p.m5*c.z,24),MOVE),
+        clamp(p.z+shift(p.m6*c.x+p.m7*c.y+p.m8*c.z,24),MOVE));
+}
+
+/// Aplica a transformação a um ponto Q16 (|coordenada| <= 32768 unidades).
+public pure fn apply(m:Matrix,p:Vec3):Vec3{
+    val x:int=clamp(p.x,MOVE);val y:int=clamp(p.y,MOVE);val z:int=clamp(p.z,MOVE);
+    return new Vec3(clamp(m.x+shift(m.m0*x+m.m1*y+m.m2*z,24),MOVE),clamp(m.y+shift(m.m3*x+m.m4*y+m.m5*z,24),MOVE),
+                    clamp(m.z+shift(m.m6*x+m.m7*y+m.m8*z,24),MOVE));
+}
+
+/// Perspectiva com a câmera na origem olhando para -z. `focal` é a distância focal em pixels (Q16),
+/// (cx, cy) o centro da imagem em pixels (Q16). Pontos mais perto que `near` não são visíveis.
+public pure fn project(p:Vec3,focal:int,cx:int,cy:int,near:int):Projected{
+    val depth:int= -clamp(p.z,MOVE);
+    if(near<=0 || depth<near || focal<=0 || focal>MOVE){return new Projected(false,0,0,depth);}
+    return new Projected(true,cx+div_round(focal*clamp(p.x,MOVE),depth),cy-div_round(focal*clamp(p.y,MOVE),depth),depth);
+}

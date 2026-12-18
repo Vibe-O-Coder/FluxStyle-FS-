@@ -73,3 +73,12 @@ O host aplica políticas/semântica atual antes de publicar geometria.
 Continuação 14/12/2026 (FS 0.3): `fluxstyle 0.3;` acrescenta target.scale (27), target.rotate (28, sufixo `deg`) e target.opacity (29) para o SansSCript 0.2. `Style` guarda 29 propriedades e `commit` aceita 15, 26 ou 29 valores. Detalhes em [FS-0.3.md](FS-0.3.md).
 
 Continuação 17/12/2026 (FS 0.4): `fluxstyle 0.4;` aceita `x-nome` nos seletores (elemento que veio de um uso do componente HTDL, chave 54) e os tipos/atributos do HTDL 0.3 a 0.5. Detalhes em [FS-0.4.md](FS-0.4.md).
+
+Continuação 18/12/2026 (script da página, sem mudar a linguagem): o host pode
+repassar ao `Program` o que o script AssisWeb da página mudou.
+`override_classes(nó, "a b")` faz os seletores `.classe` usarem essa lista no
+lugar do atributo `class` (até 256 nós, 544 bytes cada; lista vazia = sem
+classe) e `clear_class_overrides()` volta ao documento.
+`input_state_scope(índice)` diz se a entrada é `state(...)` (1 página, 2
+`scope: node`, 0 não é) e `input_state_key(índice)` dá a chave; o host
+entrega o valor em `Inputs` como qualquer entrada (bool, ou número em Q16).

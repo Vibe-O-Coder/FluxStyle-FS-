@@ -1,0 +1,48 @@
+// O que o host repassa do script da página: classes trocadas e state(..., scope: node).
+import "std/fluxstyle.assis";
+
+safe fn offset(borrow mut p:fluxstyle::Program,borrow doc:documents::Document,no:doctree::NodeId,borrow entrada:fluxstyle::Inputs):int{
+    own estilo:fluxstyle::Style=new fluxstyle::Style();
+    val d:htdl::Diagnostic=p.evaluate(doc,no,entrada,1,estilo);
+    assert(d.code==0);
+    if(!estilo.has(15)){return -1;}return estilo.value(15)/65536;
+}
+
+safe fn test_classes_do_script_trocam_os_seletores():void{
+    own loja:documents::Store=new documents::Store(1000000,1000,100);
+    assert(htdl::load_catalog(loja,1,utf8("<div type=document version=\"0.2\" lang=en><div type=head><div type=title>T</div></div><div type=body><div type=paragraph id=a class=\"x aberto\">a</div></div></div>")).code==0);
+    val no:doctree::NodeId=htdl::find_id(loja.active_document().nodes(),utf8("a"));
+    own p:fluxstyle::Program=new fluxstyle::Program(utf8("fluxstyle 0.2; style .x { offsetY: 1px; } style .y { offsetY: 2px; }"),4000000);
+    assert(p.is_open());
+    own entrada:fluxstyle::Inputs=new fluxstyle::Inputs(p.input_slots()+1);
+    assert(offset(p,loja.active_document(),no,entrada)==1);
+    assert(p.override_classes(no,utf8("y aberto")));
+    assert(offset(p,loja.active_document(),no,entrada)==2);
+    assert(p.override_classes(no,utf8("")));               // sem classe nenhuma
+    assert(offset(p,loja.active_document(),no,entrada)== -1);
+    p.clear_class_overrides();
+    assert(offset(p,loja.active_document(),no,entrada)==1);
+    assert(!p.override_classes(no,slice_of(utf8("x                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       "),0,545)));
+}
+
+safe fn test_estado_por_no_vem_do_host():void{
+    own loja:documents::Store=new documents::Store(1000000,1000,100);
+    assert(htdl::load_catalog(loja,1,utf8("<div type=document version=\"0.2\" lang=en><div type=head><div type=title>T</div></div><div type=body><div type=paragraph id=a class=x>a</div></div></div>")).code==0);
+    val no:doctree::NodeId=htdl::find_id(loja.active_document().nodes(),utf8("a"));
+    own p:fluxstyle::Program=new fluxstyle::Program(utf8("fluxstyle 0.3; flow A { input aberto:bool=state(\"card.aberto\",false,scope:node); input n:number=state(\"conta\",0); choose(aberto,5px,n*1px) -> target.offsetY; } bind .x to A;"),4000000);
+    assert(p.is_open());
+    val a:int=p.input_index(0,utf8("aberto"));val n:int=p.input_index(0,utf8("n"));
+    assert(p.input_state_scope(a)==2 && p.input_state_scope(n)==1 && p.input_state_scope(-1)==0);
+    assert(str_eq(p.input_state_key(a),utf8("card.aberto")) && str_eq(p.input_state_key(n),utf8("conta")));
+    assert(len(p.input_state_key(p.input_slots()+5))==0);
+    own entrada:fluxstyle::Inputs=new fluxstyle::Inputs(p.input_slots()+1);
+    assert(offset(p,loja.active_document(),no,entrada)==0);
+    entrada.set(n,2,3*65536);
+    assert(offset(p,loja.active_document(),no,entrada)==3);
+    entrada.set(a,1,1);
+    assert(offset(p,loja.active_document(),no,entrada)==5);
+}
+
+safe fn str_eq(borrow a:slice<byte>,borrow b:slice<byte>):bool{
+    if(len(a)!=len(b)){return false;}for(let i:int=0;i<len(a);i++){if(a[i]!=b[i]){return false;}}return true;
+}

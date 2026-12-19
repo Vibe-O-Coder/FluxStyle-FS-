@@ -36,7 +36,7 @@ class FluxStyle02(fs01.FluxStyle):
     def test_header_gates_every_extension(self):
         for source in ['bind button to A; flow A {}','token a = 1px;','style .card { width: 1px; }',
                        'flow A { 1px -> layout.margin; } bind .card to A;','flow B extends A {} flow A {}',
-                       'fluxstyle 0.6;','fluxstyle 0.2']:
+                       'fluxstyle 0.7;','fluxstyle 0.2']:
             self.parse(source,202 if 'margin' in source else 102)
         self.assertEqual(self.parse('fluxstyle 0.1; flow A { 1px -> target.offsetY; } bind .card to A;'),{15:PX})
 

@@ -54,6 +54,12 @@ Especificação em [docs/FS-0.4.md](docs/FS-0.4.md).
 o núcleo inteiro [`std/fluxspace.assis`](std/fluxspace.assis) (seno por tabela, matrizes, perspectiva).
 É a primeira etapa do FluxStyle 1.0 com 3D em tempo real. Especificação em [docs/FS-0.5.md](docs/FS-0.5.md).
 
+## FluxStyle 0.6: aparência 3D
+
+`fluxstyle 0.6;` dá cor e material aos modelos (`material.color`, `material.emissive`, `material.roughness`), ajusta as
+luzes (`light.color`, `light.intensity`, `light.range`, `light.angle`) e as câmeras (`camera.fov`, `camera.near`,
+`camera.far`, `camera.active`) e pinta o fundo da cena (`scene.background`). Especificação em [docs/FS-0.6.md](docs/FS-0.6.md).
+
 ## Estado
 
 - **Implementação:** [`std/fluxstyle.assis`](std/fluxstyle.assis), em AssisScript.

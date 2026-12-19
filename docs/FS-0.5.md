@@ -13,7 +13,7 @@ fluxstyle 0.5;
 flow Cubo {
     input aberto: bool = state("cubo.aberto", false);
     input sobre: bool = self.hovered;
-    40 -> target.y;
+    0.5 -> target.y;
     choose(aberto, 45deg, 0deg) -> target.rotateY;
     20deg -> target.rotateX;
     choose(sobre, 1.2, 1) -> target.scaleX;
@@ -68,5 +68,5 @@ arquivo é o espelho Python bit a bit que os testes usam (milhares de casos alea
 
 ## Próximas etapas
 
-Etapa 2 é o navegador desenhar a cena (renderizador por software). O FS 0.6 traz aparência: `material.*`,
+O AssisBrowser 0.9 desenha a cena (renderizador por software). O [FS 0.6](FS-0.6.md) traz aparência: `material.*`,
 `light.*`, `camera.*`, `scene.background`.

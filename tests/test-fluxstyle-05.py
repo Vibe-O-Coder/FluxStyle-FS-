@@ -40,7 +40,7 @@ class FluxStyle05(fs04.FluxStyle04):
         for header in ['fluxstyle 0.3;\n','fluxstyle 0.4;\n','']:
             for name in NAMES:
                 self.at('v1',header+f'flow A {{ 1 -> target.{name}; }} bind video to A;',202)
-        self.at('v1','fluxstyle 0.6;',102)
+        self.at('v1','fluxstyle 0.7;',102)
         # 0.5 keeps everything from 0.4.
         self.assertEqual(self.at('p1',H+'flow A { 2 -> target.scale; 1 -> target.x; } bind x-card to A;'),{27:2*PX,30:PX})
 

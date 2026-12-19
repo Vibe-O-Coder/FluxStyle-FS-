@@ -33,7 +33,7 @@ Nos blocos `style` elas usam o nome completo (`material.color: #c33;`), porque `
 | 40 | `material.emissive` | `model` | `color` | qualquer | preto (não emite) |
 | 41 | `material.roughness` | `model` | `number` | 0 a 1 | 1 (fosco, sem brilho) |
 | 42 | `light.color` | `light` | `color` | qualquer | branco |
-| 43 | `light.intensity` | `light` | `number` | 0 a 16 | 1 |
+| 43 | `light.intensity` | `light` | `number` | 0 a 16 | 1 (`ambient`: 0.35) |
 | 44 | `light.range` | `light` (`point`, `spot`) | `number`, unidades de cena | 0 a 30000; 0 = sem limite | 0 |
 | 45 | `light.angle` | `light` (`spot`) | `number`, graus | 1 a 179 (abertura total do cone) | 45 |
 | 46 | `camera.fov` | `camera` (`perspective`) | `number`, graus | 10 a 170 (vertical) | 50 |
@@ -57,8 +57,8 @@ Nos blocos `style` elas usam o nome completo (`material.color: #c33;`), porque `
 
 ## Como o navegador usa
 
-Sombreamento por face (Lambert) com brilho de Blinn-Phong: `roughness` 1 é fosco; perto de 0 o brilho fica pequeno e
-forte. `emissive` soma à cor final e não depende de luz. Cada luz soma `cor * intensidade * atenuação`; com `range`, a
+Faces planas (Lambert) com brilho de Blinn-Phong: `roughness` 1 é fosco; perto de 0 o brilho fica menor e mais forte.
+A luz é calculada nos vértices de cada face e interpolada, então spot e alcance variam suavemente sobre faces grandes. `emissive` soma à cor final e não depende de luz. Cada luz soma `cor * intensidade * atenuação`; com `range`, a
 atenuação vai de 1 a 0 de forma suave até a distância `range`; o cone da `spot` tem borda suave nos últimos 10% do ângulo.
 Tudo em inteiros, com o mesmo resultado em toda máquina.
 

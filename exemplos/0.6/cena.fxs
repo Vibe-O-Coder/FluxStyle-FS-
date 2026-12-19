@@ -1,0 +1,18 @@
+fluxstyle 0.6;
+
+style scene { scene.background: #0f1724; }
+style camera { camera.fov: 40deg; camera.near: 0.1; camera.far: 100; }
+style light[kind=ambient] { light.color: #8899bb; light.intensity: 0.4; }
+style light[kind=directional] { light.color: #fff2dd; light.intensity: 1.2; rotateX: -40deg; rotateY: 30deg; }
+style light[kind=spot] { light.color: #66ccff; light.intensity: 3; light.range: 12; light.angle: 25deg; y: 4; rotateX: -90deg; }
+style model[shape=plane] { material.color: #3a4a5c; material.roughness: 1; scaleX: 10; scaleZ: 10; y: -1; }
+
+flow Cubo {
+    input sobre: bool = self.hovered;
+    choose(sobre, #ff6644, #cc3322) -> material.color;
+    choose(sobre, #331100, #000000) -> material.emissive;
+    0.3 -> material.roughness;
+    30deg -> target.rotateY;
+}
+
+bind #cubo to Cubo;

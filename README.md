@@ -54,6 +54,11 @@ Especificação em [docs/FS-0.4.md](docs/FS-0.4.md).
 o núcleo inteiro [`std/fluxspace.assis`](std/fluxspace.assis) (seno por tabela, matrizes, perspectiva).
 É a primeira etapa do FluxStyle 1.0 com 3D em tempo real. Especificação em [docs/FS-0.5.md](docs/FS-0.5.md).
 
+## FluxStyle 1.0
+
+`fluxstyle 1.0;` congela tudo o que o 0.6 aceita: nada novo, nada removido, e os ids, nomes, domínios e erros não
+mudam em nenhuma 1.x. A tabela completa das 50 propriedades está em [docs/FS-1.0.md](docs/FS-1.0.md).
+
 ## FluxStyle 0.6: aparência 3D
 
 `fluxstyle 0.6;` dá cor e material aos modelos (`material.color`, `material.emissive`, `material.roughness`), ajusta as
